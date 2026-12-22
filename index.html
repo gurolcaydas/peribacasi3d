@@ -34,7 +34,7 @@ input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--apricot);cursor
 #stick{position:fixed;left:22px;bottom:calc(var(--h,210px) + 34px);width:112px;height:112px;border-radius:50%;background:#2b1f1988;border:2px solid #fbeee088;touch-action:none;display:grid;place-items:center}
 #stick i{width:46px;height:46px;border-radius:50%;background:var(--ink)}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#b98d6b;color:#2b1509;transition:opacity .9s,visibility .9s}
-#load.gone{opacity:0;visibility:hidden}
+#load.gone{opacity:0;pointer-events:none;visibility:hidden}
 #load strong{font-size:40px;line-height:1.05;font-weight:800}
 #bar{width:220px;height:6px;border-radius:3px;background:#2b150933;overflow:hidden}
 #fill{height:100%;width:0;background:#2b1509}

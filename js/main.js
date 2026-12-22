@@ -189,6 +189,7 @@ function setMode(mode, quiet) {
       target.copy(camera.position).addScaledVector(f, 14); target.y = Math.max(target.y, 1.5);
       orbitFrom(camera.position, target, orb); Object.assign(goal, orb); goal.t.copy(target);
       goal.t.set(0, 3.5, 0); orbitFrom(camera.position, goal.t, goal);
+      goal.dist = clamp(goal.dist, 14, 150);
       goal.yaw = orb.yaw + Math.atan2(Math.sin(goal.yaw - orb.yaw), Math.cos(goal.yaw - orb.yaw));
     } else { orbitFrom(camera.position, target, orb); }
   }
