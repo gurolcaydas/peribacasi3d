@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Peribacaları 3D</title>
+<meta name="claude:search" content="Ürgüp'teki Üç Güzeller peribacalarının tamamen kodla üretilmiş, gezilebilir 3D sahnesi. Kayaların etrafında dönülür ya da vadide yürünür; gündüz, gün batımı, gece, yaz ve kış arasında geçilir, saat kaydırılır, kar yağdırılır. Arkada Erciyes görünür. Kapadokya fairy chimneys, interactive three.js landscape.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--stone:#2b1f19;--line:#5d483b;--ink:#fbeee0;--apricot:#f2b07c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#b98d6b;color:var(--ink);font:500 17px/1.3 "Alegreya Sans","Segoe UI",sans-serif}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;cursor:grab}
+#view:active{cursor:grabbing}
+header{position:fixed;top:18px;left:22px;pointer-events:none;text-shadow:0 1px 10px #0009,0 0 2px #0007}
+h1{margin:0;font-size:36px;line-height:1.05;font-weight:800}
+header p{margin:2px 0 0;font-size:18px}
+#hint{position:fixed;top:22px;right:22px;max-width:270px;text-align:right;text-shadow:0 1px 8px #000b,0 0 2px #0009;pointer-events:none;transition:opacity .8s}
+#hint.gone{opacity:0}
+.touch{display:none}
+@media(pointer:coarse){.touch{display:inline}.mouse{display:none}}
+#panel{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--stone) 90%,transparent)}
+.set{display:flex;align-items:center;gap:2px}
+.time{flex:1 1 230px;gap:10px;padding-inline:8px}
+button{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;border-radius:9px;min-height:44px;padding:0 12px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--line)}
+button[aria-pressed=true]{background:var(--apricot);color:#2b1509}
+:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#view:focus-visible{outline:0}
+[hidden]{display:none!important}
+#clock{font-weight:800;font-variant-numeric:tabular-nums;width:3em}
+input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--apricot);cursor:pointer}
+#stick{position:fixed;left:22px;bottom:calc(var(--h,210px) + 34px);width:112px;height:112px;border-radius:50%;background:#2b1f1988;border:2px solid #fbeee088;touch-action:none;display:grid;place-items:center}
+#stick i{width:46px;height:46px;border-radius:50%;background:var(--ink)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#b98d6b;color:#2b1509;transition:opacity .9s,visibility .9s}
+#load.gone{opacity:0;visibility:hidden}
+#load strong{font-size:40px;line-height:1.05;font-weight:800}
+#bar{width:220px;height:6px;border-radius:3px;background:#2b150933;overflow:hidden}
+#fill{height:100%;width:0;background:#2b1509}
+@media(max-width:700px){
+  header{top:14px;left:16px}h1{font-size:32px}#hint{top:78px;left:16px;right:auto;text-align:left}
+  #panel{gap:2px 6px;padding:8px;bottom:10px;width:calc(100% - 20px);max-width:none}button{padding:0 9px;font-size:16px}.time{flex-basis:100%}
+}
+@media(max-height:480px){h1{font-size:26px}header p{display:none}#panel{gap:0 8px;padding:4px 8px;bottom:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(pointer:fine) and (min-width:701px){button{min-height:38px}input[type=range]{height:38px}#panel{padding-block:8px}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Ürgüp Üç Güzeller peribacalarının 3D sahnesi"></canvas>
+<header><h1>Peribacaları</h1><p>Üç Güzeller, Ürgüp</p></header>
+<p id="hint" style="margin:0"><span class="mouse">Sürükleyip dönün, tekerlekle yaklaşın. Yürümek için W A S D, koşmak için Shift.</span><span class="touch">Sürükleyip dönün, iki parmakla yaklaşın. Vadide dolaşmak için “Yürü”ye dokunun.</span></p>
+<div id="stick" hidden aria-label="Yürüme kolu"><i></i></div>
+<div id="panel">
+  <div class="set" role="group" aria-label="Günün vakti">
+    <button data-part="gunduz">Gündüz</button><button data-part="batim">Gün batımı</button><button data-part="gece">Gece</button>
+  </div>
+  <div class="set" role="group" aria-label="Mevsim">
+    <button data-season="yaz">Yaz</button><button data-season="kis">Kış</button><button id="snow" hidden>Kar yağdır</button>
+  </div>
+  <div class="set time"><label for="hour">Saat</label><input id="hour" type="range" min="0" max="23.95" step="0.05" value="16.2"><span id="clock">16:12</span></div>
+  <div class="set" role="group" aria-label="Gezinme">
+    <button data-mode="orbit">Etrafında dön</button><button data-mode="walk">Yürü</button>
+  </div>
+  <div class="set" role="group" aria-label="Bakış noktası">
+    <button data-view="teras">Teras</button><button data-view="yakin">Erciyes</button><button data-view="vadi">Vadi</button><button data-view="sirt">Sırt</button><button data-view="kus">Kuşbakışı</button>
+  </div>
+</div>
+<div id="load" role="status"><strong>Peribacaları</strong><span id="step">Sahne hazırlanıyor</span><div id="bar"><div id="fill"></div></div></div>
+<script>new ResizeObserver(([e])=>document.documentElement.style.setProperty('--h',e.target.offsetHeight+'px')).observe(document.getElementById('panel'))</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/shape.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/plants.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
